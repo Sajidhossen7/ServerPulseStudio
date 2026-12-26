@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>ServerPulseStudio.Core</AssemblyName>
+    <RootNamespace>ServerPulseStudio</RootNamespace>
+    <Version>1.0.0</Version>
+    <Product>ServerPulse Studio</Product>
+    <Description>Low-Overhead HTTP Load Benchmark and Live Port Ping Studio</Description>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Launcher\**" />
+  </ItemGroup>
+
+</Project>

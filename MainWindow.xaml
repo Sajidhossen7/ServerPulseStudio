@@ -1,0 +1,778 @@
+<Window x:Class="ServerPulseStudio.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:ServerPulseStudio.Controls"
+        Title="ServerPulse Studio — HTTP Load Benchmark &amp; Live Port Ping Monitor"
+        Width="1360" Height="860"
+        MinWidth="1120" MinHeight="720"
+        WindowStartupLocation="CenterScreen"
+        Background="#090D16"
+        Foreground="#F1F5F9"
+        FontFamily="Segoe UI"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+
+    <Window.Resources>
+        <!-- Color Brushes -->
+        <SolidColorBrush x:Key="BgMain" Color="#090D16"/>
+        <SolidColorBrush x:Key="BgCard" Color="#111827"/>
+        <SolidColorBrush x:Key="BgInput" Color="#0B1120"/>
+        <SolidColorBrush x:Key="BorderSubtle" Color="#1E293B"/>
+        <SolidColorBrush x:Key="BorderInput" Color="#283548"/>
+        <SolidColorBrush x:Key="TextPrimary" Color="#F1F5F9"/>
+        <SolidColorBrush x:Key="TextSecondary" Color="#94A3B8"/>
+        <SolidColorBrush x:Key="TextMuted" Color="#64748B"/>
+        <SolidColorBrush x:Key="AccentCyan" Color="#38BDF8"/>
+        <SolidColorBrush x:Key="AccentEmerald" Color="#10B981"/>
+        <SolidColorBrush x:Key="AccentAmber" Color="#F59E0B"/>
+        <SolidColorBrush x:Key="AccentRose" Color="#F43F5E"/>
+        <SolidColorBrush x:Key="AccentViolet" Color="#A78BFA"/>
+
+        <!-- Card Border Style -->
+        <Style x:Key="CardBorder" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource BgCard}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderSubtle}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="14"/>
+        </Style>
+
+        <!-- Dark TextBox Style -->
+        <Style x:Key="DarkTextBox" TargetType="TextBox">
+            <Setter Property="Background" Value="{StaticResource BgInput}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="CaretBrush" Value="{StaticResource AccentCyan}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderInput}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="9,6"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Margin="{TemplateBinding Padding}"
+                                          VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AccentCyan}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.55"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Segmented Pill RadioButton -->
+        <Style x:Key="PillRadio" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{StaticResource TextSecondary}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="PillBd"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="5"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="PillBd" Property="Background" Value="#1E293B"/>
+                                <Setter Property="Foreground" Value="#38BDF8"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="PillBd" Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Preset Chip Button -->
+        <Style x:Key="ChipButton" TargetType="Button">
+            <Setter Property="Background" Value="#0F172A"/>
+            <Setter Property="Foreground" Value="#CBD5E1"/>
+            <Setter Property="BorderBrush" Value="#26334D"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="8,3"/>
+            <Setter Property="Margin" Value="0,0,5,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ChipBd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="5"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ChipBd" Property="Background" Value="#1E293B"/>
+                                <Setter TargetName="ChipBd" Property="BorderBrush" Value="#38BDF8"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ChipBd" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Action Button -->
+        <Style x:Key="ActionButton" TargetType="Button">
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="Background" Value="#10B981"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Padding" Value="14,9"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ActBd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="7"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ActBd" Property="Opacity" Value="0.9"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ActBd" Property="Opacity" Value="0.78"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ActBd" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Dark CheckBox -->
+        <Style x:Key="DarkCheckBox" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#CBD5E1"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0,3"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border x:Name="Box"
+                                    Width="16" Height="16"
+                                    CornerRadius="4"
+                                    Background="#0B1120"
+                                    BorderBrush="#334155"
+                                    BorderThickness="1"
+                                    VerticalAlignment="Center">
+                                <Path x:Name="Mark"
+                                      Data="M 3,8 L 6.5,11.5 L 13,4.5"
+                                      Stroke="#090D16"
+                                      StrokeThickness="2"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      Visibility="Collapsed"/>
+                            </Border>
+                            <ContentPresenter Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="#38BDF8"/>
+                                <Setter TargetName="Box" Property="BorderBrush" Value="#38BDF8"/>
+                                <Setter TargetName="Mark" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="#38BDF8"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="14,10,14,12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- ==================== TOP HEADER BAR ==================== -->
+        <Border Grid.Row="0" Style="{StaticResource CardBorder}" Padding="14,10" Margin="0,0,0,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Brand Title -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="10" Height="26" CornerRadius="4" Background="#38BDF8" Margin="0,0,10,0"/>
+                    <StackPanel>
+                        <TextBlock Text="SERVERPULSE STUDIO" FontSize="15" FontWeight="Bold" Foreground="#F8FAFC"/>
+                        <TextBlock Text="Low-Overhead HTTP Benchmark &amp; Live Port Ping Analyzer" FontSize="11" Foreground="#64748B"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Live Engine State Badge -->
+                <Border x:Name="EngineStateBadge" Grid.Column="1" Background="#1E293B" CornerRadius="6" Padding="10,4" Margin="18,0,0,0" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse x:Name="EngineStateDot" Width="8" Height="8" Fill="#64748B" Margin="0,0,7,0"/>
+                        <TextBlock x:Name="EngineStateText" Text="IDLE • READY" FontSize="11.5" FontWeight="Bold" Foreground="#CBD5E1"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Local PC Footprint Meter -->
+                <Border Grid.Column="3" Background="#0B1120" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="6" Padding="11,5" Margin="0,0,10,0" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="PC Footprint:" FontSize="11" Foreground="#64748B" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="PcCpuText" Text="CPU 0.2%" FontSize="11.5" FontWeight="SemiBold" Foreground="#10B981" FontFamily="Consolas" VerticalAlignment="Center"/>
+                        <TextBlock Text=" • " Foreground="#334155" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="PcRamText" Text="RAM 38 MB" FontSize="11.5" FontWeight="SemiBold" Foreground="#38BDF8" FontFamily="Consolas" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Utility Buttons -->
+                <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="Copy Report" Style="{StaticResource ChipButton}" Padding="11,6" Click="CopyReport_Click"/>
+                    <Button Content="Save .TXT" Style="{StaticResource ChipButton}" Padding="11,6" Click="SaveReport_Click"/>
+                    <Button Content="Reset Charts" Style="{StaticResource ChipButton}" Padding="11,6" Margin="0" Click="ResetAll_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ==================== MAIN CONTENT GRID ==================== -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="365"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- ==================== LEFT CONFIGURATION DECK ==================== -->
+            <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel>
+
+                    <!-- 1. TARGET ENDPOINT CARD -->
+                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,10">
+                        <StackPanel x:Name="TargetConfigPanel">
+                            <Grid Margin="0,0,0,8">
+                                <TextBlock Text="1. TARGET SERVER (IP / DOMAIN &amp; PORT)" FontSize="11.5" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center"/>
+                                <Button Content="Paste Full URL" HorizontalAlignment="Right" Style="{StaticResource ChipButton}" Margin="0" Click="PasteFullUrl_Click"/>
+                            </Grid>
+
+                            <!-- Protocol & Port Row -->
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="10"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Protocol" FontSize="11" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                                    <Border Background="#0B1120" BorderBrush="#283548" BorderThickness="1" CornerRadius="6" Padding="2">
+                                        <StackPanel Orientation="Horizontal">
+                                            <RadioButton x:Name="ProtoHttpsRadio" Content="HTTPS" Style="{StaticResource PillRadio}" Checked="TargetInputs_Changed"/>
+                                            <RadioButton x:Name="ProtoHttpRadio" Content="HTTP" IsChecked="True" Style="{StaticResource PillRadio}" Checked="TargetInputs_Changed"/>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Port (e.g. 8080, 443, 80)" FontSize="11" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                                    <TextBox x:Name="PortBox" Text="8080" Style="{StaticResource DarkTextBox}" FontFamily="Consolas" TextChanged="TargetInputs_Changed"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Host (IP or Domain) -->
+                            <TextBlock Text="Host — Server IP or Domain (or paste full URL)" FontSize="11" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                            <TextBox x:Name="HostBox" Text="127.0.0.1" Style="{StaticResource DarkTextBox}" FontFamily="Consolas" Margin="0,0,0,8" TextChanged="HostBox_TextChanged"/>
+
+                            <!-- Path -->
+                            <TextBlock Text="Endpoint Path" FontSize="11" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                            <TextBox x:Name="PathBox" Text="/" Style="{StaticResource DarkTextBox}" FontFamily="Consolas" Margin="0,0,0,8" TextChanged="TargetInputs_Changed"/>
+
+                            <!-- Live URL Preview -->
+                            <Border Background="#0B1120" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="6" Padding="8,6">
+                                <TextBlock x:Name="ResolvedUrlPreview"
+                                           Text="http://127.0.0.1:8080/"
+                                           FontSize="11" FontFamily="Consolas" Foreground="#38BDF8"
+                                           TextTrimming="CharacterEllipsis"
+                                           ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 2. LOAD & DURATION SETTINGS CARD -->
+                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="2. HIT AMOUNT &amp; DURATION CONTROL" FontSize="11.5" FontWeight="Bold" Foreground="#10B981" Margin="0,0,0,8"/>
+
+                            <StackPanel x:Name="LoadInputsPanel">
+                                <!-- Load Pattern Selector -->
+                                <TextBlock Text="Load Pattern" FontSize="11" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                                <Border Background="#0B1120" BorderBrush="#283548" BorderThickness="1" CornerRadius="6" Padding="2" Margin="0,0,0,8">
+                                    <UniformGrid Columns="2">
+                                        <RadioButton x:Name="ModeConstantRadio" Content="Fixed Hits/Sec" IsChecked="True" Style="{StaticResource PillRadio}" Checked="LoadMode_Changed"/>
+                                        <RadioButton x:Name="ModeRampRadio" Content="Auto Ramp-Up" Style="{StaticResource PillRadio}" Checked="LoadMode_Changed"/>
+                                    </UniformGrid>
+                                </Border>
+
+                                <!-- Hits Per Second (RPS) -->
+                                <Grid Margin="0,0,0,5">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition x:Name="StartRpsCol" Width="0"/>
+                                        <ColumnDefinition x:Name="StartRpsGap" Width="0"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Start Hits/s" FontSize="11" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                                        <TextBox x:Name="StartRpsBox" Text="25" Style="{StaticResource DarkTextBox}" FontFamily="Consolas"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock x:Name="TargetRpsLabel" Text="Target Hits / Sec (RPS — max 5000)" FontSize="11" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                                        <TextBox x:Name="TargetRpsBox" Text="300" Style="{StaticResource DarkTextBox}" FontFamily="Consolas"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- RPS Quick Chips -->
+                                <WrapPanel Margin="0,0,0,9">
+                                    <Button Content="50/s" Tag="50" Style="{StaticResource ChipButton}" Click="RpsPreset_Click"/>
+                                    <Button Content="150/s" Tag="150" Style="{StaticResource ChipButton}" Click="RpsPreset_Click"/>
+                                    <Button Content="300/s" Tag="300" Style="{StaticResource ChipButton}" Click="RpsPreset_Click"/>
+                                    <Button Content="600/s" Tag="600" Style="{StaticResource ChipButton}" Click="RpsPreset_Click"/>
+                                    <Button Content="1200/s" Tag="1200" Style="{StaticResource ChipButton}" Click="RpsPreset_Click"/>
+                                    <Button Content="2500/s" Tag="2500" Style="{StaticResource ChipButton}" Click="RpsPreset_Click"/>
+                                </WrapPanel>
+
+                                <!-- Duration + Unit -->
+                                <TextBlock Text="Test Duration (How long to send hits)" FontSize="11" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                                <Grid Margin="0,0,0,5">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="8"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="DurationBox" Grid.Column="0" Text="1" Style="{StaticResource DarkTextBox}" FontFamily="Consolas"/>
+                                    <Border Grid.Column="2" Background="#0B1120" BorderBrush="#283548" BorderThickness="1" CornerRadius="6" Padding="2">
+                                        <StackPanel Orientation="Horizontal">
+                                            <RadioButton x:Name="UnitSecRadio" Content="Sec" Style="{StaticResource PillRadio}"/>
+                                            <RadioButton x:Name="UnitMinRadio" Content="Min" IsChecked="True" Style="{StaticResource PillRadio}"/>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+
+                                <!-- Duration Quick Chips -->
+                                <WrapPanel Margin="0,0,0,9">
+                                    <Button Content="30s" Tag="30s" Style="{StaticResource ChipButton}" Click="DurationPreset_Click"/>
+                                    <Button Content="1m" Tag="1m" Style="{StaticResource ChipButton}" Click="DurationPreset_Click"/>
+                                    <Button Content="3m" Tag="3m" Style="{StaticResource ChipButton}" Click="DurationPreset_Click"/>
+                                    <Button Content="5m" Tag="5m" Style="{StaticResource ChipButton}" Click="DurationPreset_Click"/>
+                                    <Button Content="10m" Tag="10m" Style="{StaticResource ChipButton}" Click="DurationPreset_Click"/>
+                                </WrapPanel>
+
+                                <!-- Total Hit Cap & Concurrency -->
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="8"/>
+                                        <ColumnDefinition Width="95"/>
+                                        <ColumnDefinition Width="8"/>
+                                        <ColumnDefinition Width="75"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Max Hits (0=No cap)" FontSize="10.5" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                                        <TextBox x:Name="MaxHitsBox" Text="0" Style="{StaticResource DarkTextBox}" FontFamily="Consolas"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Workers" FontSize="10.5" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                                        <TextBox x:Name="WorkersBox" Text="250" Style="{StaticResource DarkTextBox}" FontFamily="Consolas"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="4">
+                                        <TextBlock Text="Timeout(s)" FontSize="10.5" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                                        <TextBox x:Name="TimeoutBox" Text="10" Style="{StaticResource DarkTextBox}" FontFamily="Consolas"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- HTTP Method -->
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Method:" FontSize="11" Foreground="#94A3B8" VerticalAlignment="Center"/>
+                                    <Border Grid.Column="2" Background="#0B1120" BorderBrush="#283548" BorderThickness="1" CornerRadius="6" Padding="2">
+                                        <UniformGrid Columns="3">
+                                            <RadioButton x:Name="MethodGetRadio" Content="GET" IsChecked="True" Style="{StaticResource PillRadio}"/>
+                                            <RadioButton x:Name="MethodHeadRadio" Content="HEAD" Style="{StaticResource PillRadio}"/>
+                                            <RadioButton x:Name="MethodPostRadio" Content="POST" Style="{StaticResource PillRadio}"/>
+                                        </UniformGrid>
+                                    </Border>
+                                </Grid>
+
+                                <!-- Smart Optimizations -->
+                                <CheckBox x:Name="CacheBustCheck" Content="Bypass Cache (Unique ?_cb query)" IsChecked="True" Style="{StaticResource DarkCheckBox}"/>
+                                <CheckBox x:Name="EcoGuardCheck" Content="PC Eco-Guard &amp; Zero-RAM Body Discard" IsChecked="True" Style="{StaticResource DarkCheckBox}"/>
+                                <CheckBox x:Name="AutoAbortCheck" Content="Auto-Stop on Crash (&gt;25% error rate)" IsChecked="True" Style="{StaticResource DarkCheckBox}"/>
+                            </StackPanel>
+
+                            <!-- Progress Bar & Countdown -->
+                            <Border Background="#0B1120" CornerRadius="6" Padding="8,6" Margin="0,8,0,8">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,5">
+                                        <TextBlock x:Name="TimerStatusText" Text="Ready to start benchmark" FontSize="11" Foreground="#94A3B8"/>
+                                        <TextBlock x:Name="TimerClockText" Text="00:00 / 01:00" HorizontalAlignment="Right" FontSize="11" FontFamily="Consolas" Foreground="#CBD5E1"/>
+                                    </Grid>
+                                    <Grid Height="6" Background="#1E293B" ClipToBounds="True">
+                                        <Border x:Name="ProgressFillBar" HorizontalAlignment="Left" Width="0" Background="#10B981" CornerRadius="3"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Start / Stop Load Test Button -->
+                            <Button x:Name="StartStopLoadBtn"
+                                    Content="▶  START LOAD TEST"
+                                    Style="{StaticResource ActionButton}"
+                                    Background="#10B981"
+                                    Click="StartStopLoad_Click"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 3. LIVE PORT PING MONITOR CONTROLS -->
+                    <Border Style="{StaticResource CardBorder}">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,8">
+                                <TextBlock Text="3. LIVE PORT &amp; PING MONITOR" FontSize="11.5" FontWeight="Bold" Foreground="#A78BFA" VerticalAlignment="Center"/>
+                                <Button Content="Reset Baseline" HorizontalAlignment="Right" Style="{StaticResource ChipButton}" Margin="0" Click="ResetPingBaseline_Click"/>
+                            </Grid>
+
+                            <Grid Margin="0,0,0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="10"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Ping Interval:" FontSize="11" Foreground="#94A3B8" VerticalAlignment="Center"/>
+                                <Border Grid.Column="2" Background="#0B1120" BorderBrush="#283548" BorderThickness="1" CornerRadius="6" Padding="2">
+                                    <UniformGrid Columns="3">
+                                        <RadioButton x:Name="Ping500Radio" Content="0.5s" Style="{StaticResource PillRadio}"/>
+                                        <RadioButton x:Name="Ping1000Radio" Content="1.0s" IsChecked="True" Style="{StaticResource PillRadio}"/>
+                                        <RadioButton x:Name="Ping2000Radio" Content="2.0s" Style="{StaticResource PillRadio}"/>
+                                    </UniformGrid>
+                                </Border>
+                            </Grid>
+
+                            <CheckBox x:Name="AutoPingWithLoadCheck" Content="Auto-run Ping Graph during Load Test" IsChecked="True" Style="{StaticResource DarkCheckBox}"/>
+                            <CheckBox x:Name="HttpProbeInPingCheck" Content="Measure HTTP App TTFB on Target Port" IsChecked="True" Style="{StaticResource DarkCheckBox}" Margin="0,3,0,8"/>
+
+                            <Button x:Name="StartStopPingBtn"
+                                    Content="◉  START LIVE PORT PING"
+                                    Style="{StaticResource ActionButton}"
+                                    Background="#6366F1"
+                                    Padding="12,8"
+                                    FontSize="12"
+                                    Click="StartStopPing_Click"/>
+                        </StackPanel>
+                    </Border>
+
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- ==================== RIGHT TELEMETRY DASHBOARD ==================== -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="1.05*"/>
+                    <RowDefinition Height="1.15*"/>
+                    <RowDefinition Height="0.95*"/>
+                </Grid.RowDefinitions>
+
+                <!-- ROW 0: 6 KPI CARDS -->
+                <UniformGrid Grid.Row="0" Columns="6" Margin="0,0,0,10">
+                    <!-- KPI 1: Actual RPS -->
+                    <Border Style="{StaticResource CardBorder}" Padding="11,9" Margin="0,0,8,0">
+                        <StackPanel>
+                            <TextBlock Text="ACTUAL HITS / SEC" FontSize="10" FontWeight="Bold" Foreground="#64748B"/>
+                            <TextBlock x:Name="KpiActualRps" Text="0 /s" FontSize="20" FontWeight="Bold" Foreground="#38BDF8" FontFamily="Consolas" Margin="0,2,0,2"/>
+                            <TextBlock x:Name="KpiTargetRpsSub" Text="Target: 0 /s" FontSize="10.5" Foreground="#94A3B8"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- KPI 2: Total Hits -->
+                    <Border Style="{StaticResource CardBorder}" Padding="11,9" Margin="0,0,8,0">
+                        <StackPanel>
+                            <TextBlock Text="TOTAL HITS SENT" FontSize="10" FontWeight="Bold" Foreground="#64748B"/>
+                            <TextBlock x:Name="KpiTotalHits" Text="0" FontSize="20" FontWeight="Bold" Foreground="#F8FAFC" FontFamily="Consolas" Margin="0,2,0,2"/>
+                            <TextBlock x:Name="KpiAvgRpsSub" Text="Avg: 0.0 /s" FontSize="10.5" Foreground="#94A3B8"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- KPI 3: Success Rate -->
+                    <Border Style="{StaticResource CardBorder}" Padding="11,9" Margin="0,0,8,0">
+                        <StackPanel>
+                            <TextBlock Text="2XX SUCCESS RATE" FontSize="10" FontWeight="Bold" Foreground="#64748B"/>
+                            <TextBlock x:Name="KpiSuccessRate" Text="100.0%" FontSize="20" FontWeight="Bold" Foreground="#10B981" FontFamily="Consolas" Margin="0,2,0,2"/>
+                            <TextBlock x:Name="Kpi2xxCountSub" Text="2xx OK: 0" FontSize="10.5" Foreground="#94A3B8"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- KPI 4: p95 Response Latency -->
+                    <Border Style="{StaticResource CardBorder}" Padding="11,9" Margin="0,0,8,0">
+                        <StackPanel>
+                            <TextBlock Text="LOAD P95 LATENCY" FontSize="10" FontWeight="Bold" Foreground="#64748B"/>
+                            <TextBlock x:Name="KpiP95Latency" Text="0.0 ms" FontSize="20" FontWeight="Bold" Foreground="#F59E0B" FontFamily="Consolas" Margin="0,2,0,2"/>
+                            <TextBlock x:Name="KpiP50P99Sub" Text="p50: 0ms • p99: 0ms" FontSize="10.5" Foreground="#94A3B8"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- KPI 5: Errors & Rate Limits -->
+                    <Border Style="{StaticResource CardBorder}" Padding="11,9" Margin="0,0,8,0">
+                        <StackPanel>
+                            <TextBlock Text="ERRORS / TIMEOUTS" FontSize="10" FontWeight="Bold" Foreground="#64748B"/>
+                            <TextBlock x:Name="KpiErrorsCount" Text="0" FontSize="20" FontWeight="Bold" Foreground="#F43F5E" FontFamily="Consolas" Margin="0,2,0,2"/>
+                            <TextBlock x:Name="Kpi429And5xxSub" Text="429: 0 • 5xx: 0" FontSize="10.5" Foreground="#94A3B8"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- KPI 6: Live Port Ping -->
+                    <Border Style="{StaticResource CardBorder}" Padding="11,9">
+                        <StackPanel>
+                            <TextBlock Text="LIVE PORT PING" FontSize="10" FontWeight="Bold" Foreground="#64748B"/>
+                            <TextBlock x:Name="KpiPortPing" Text="-- ms" FontSize="20" FontWeight="Bold" Foreground="#A78BFA" FontFamily="Consolas" Margin="0,2,0,2"/>
+                            <TextBlock x:Name="KpiPingDeltaSub" Text="Idle / Not running" FontSize="10.5" Foreground="#94A3B8" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+
+                <!-- ROW 1: LOAD TEST CHARTS (RPS + SERVER LATENCY) -->
+                <Grid Grid.Row="1" Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Throughput Chart -->
+                    <Border Grid.Column="0" Style="{StaticResource CardBorder}" Padding="12,10">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0" Margin="0,0,0,6">
+                                <TextBlock Text="LIVE THROUGHPUT (HITS/SEC vs ERRORS/SEC)" FontSize="11" FontWeight="Bold" Foreground="#CBD5E1"/>
+                                <TextBlock x:Name="InFlightLabel" Text="In-Flight: 0" HorizontalAlignment="Right" FontSize="11" FontFamily="Consolas" Foreground="#64748B"/>
+                            </Grid>
+                            <controls:LiveTelemetryChart x:Name="RpsChart"
+                                                         Grid.Row="1"
+                                                         YAxisUnit="/s"
+                                                         MinYCeiling="50"
+                                                         EmptyMessage="Start Load Test to view live Hits/Sec throughput"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Load Latency Chart -->
+                    <Border Grid.Column="2" Style="{StaticResource CardBorder}" Padding="12,10">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0" Margin="0,0,0,6">
+                                <TextBlock Text="SERVER RESPONSE LATENCY UNDER LOAD (MS)" FontSize="11" FontWeight="Bold" Foreground="#CBD5E1"/>
+                                <TextBlock x:Name="MaxLatencyLabel" Text="Peak: 0 ms" HorizontalAlignment="Right" FontSize="11" FontFamily="Consolas" Foreground="#64748B"/>
+                            </Grid>
+                            <controls:LiveTelemetryChart x:Name="LoadLatencyChart"
+                                                         Grid.Row="1"
+                                                         YAxisUnit="ms"
+                                                         MinYCeiling="50"
+                                                         EmptyMessage="Start Load Test to view Avg &amp; p95 server response time"/>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- ROW 2: DEDICATED LIVE PORT & PING LATENCY SECTION -->
+                <Border Grid.Row="2" Style="{StaticResource CardBorder}" Padding="12,10" Margin="0,0,0,10">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Ping Header & Live Readout Strip -->
+                        <Grid Grid.Row="0" Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="14"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Ellipse x:Name="PingLiveDot" Width="8" Height="8" Fill="#64748B" Margin="0,0,7,0"/>
+                                <TextBlock x:Name="PingSectionTitle" Text="LIVE TARGET PORT PING &amp; LATENCY GRAPH" FontSize="11.5" FontWeight="Bold" Foreground="#E2E8F0"/>
+                            </StackPanel>
+
+                            <TextBlock x:Name="PingStatsStrip"
+                                       Grid.Column="2"
+                                       Text="Min: -- | Avg: -- | Max: -- | Jitter: -- | Loss: 0.0%"
+                                       FontSize="11" FontFamily="Consolas" Foreground="#94A3B8"
+                                       VerticalAlignment="Center"/>
+
+                            <Border x:Name="PingImpactBadge" Grid.Column="3" Background="#0B1120" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="5" Padding="9,3">
+                                <TextBlock x:Name="PingImpactText" Text="Click 'Start Live Port Ping' to monitor port latency" FontSize="11" FontWeight="SemiBold" Foreground="#94A3B8"/>
+                            </Border>
+                        </Grid>
+
+                        <!-- Live Multi-Layer Ping Waveform Graph -->
+                        <controls:LiveTelemetryChart x:Name="PingChart"
+                                                     Grid.Row="1"
+                                                     YAxisUnit="ms"
+                                                     MinYCeiling="30"
+                                                     EmptyMessage="Live Port Ping Graph — Shows TCP Port Handshake (ms), HTTP TTFB (ms) &amp; ICMP Ping (ms)"/>
+                    </Grid>
+                </Border>
+
+                <!-- ROW 3: HTTP STATUS BREAKDOWN + DIAGNOSIS + LIVE PING FEED -->
+                <Grid Grid.Row="3">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.1*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="0.9*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Status Breakdown & Smart Bottleneck Diagnosis -->
+                    <Border Grid.Column="0" Style="{StaticResource CardBorder}" Padding="12,10">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0" Margin="0,0,0,6">
+                                <TextBlock Text="HTTP STATUS BREAKDOWN &amp; SERVER HEALTH DIAGNOSIS" FontSize="11" FontWeight="Bold" Foreground="#CBD5E1"/>
+                                <TextBlock x:Name="DroppedBackpressureText" Text="Local Queue Drops: 0" HorizontalAlignment="Right" FontSize="10.5" FontFamily="Consolas" Foreground="#64748B"/>
+                            </Grid>
+
+                            <UniformGrid Grid.Row="1" Columns="3" Rows="2" Margin="0,2,0,6">
+                                <Border Background="#0B1120" CornerRadius="6" Padding="8,5" Margin="0,0,6,5">
+                                    <Grid>
+                                        <TextBlock Text="2xx OK" FontSize="11" Foreground="#10B981" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="Stat2xxText" Text="0" HorizontalAlignment="Right" FontFamily="Consolas" FontSize="12.5" FontWeight="Bold" Foreground="#F1F5F9" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Border>
+                                <Border Background="#0B1120" CornerRadius="6" Padding="8,5" Margin="0,0,6,5">
+                                    <Grid>
+                                        <TextBlock Text="3xx Redirect" FontSize="11" Foreground="#38BDF8" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="Stat3xxText" Text="0" HorizontalAlignment="Right" FontFamily="Consolas" FontSize="12.5" FontWeight="Bold" Foreground="#F1F5F9" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Border>
+                                <Border Background="#0B1120" CornerRadius="6" Padding="8,5" Margin="0,0,0,5">
+                                    <Grid>
+                                        <TextBlock Text="429 RateLimit" FontSize="11" Foreground="#F59E0B" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="Stat429Text" Text="0" HorizontalAlignment="Right" FontFamily="Consolas" FontSize="12.5" FontWeight="Bold" Foreground="#F1F5F9" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Border>
+                                <Border Background="#0B1120" CornerRadius="6" Padding="8,5" Margin="0,0,6,0">
+                                    <Grid>
+                                        <TextBlock Text="4xx ClientErr" FontSize="11" Foreground="#FB923C" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="Stat4xxText" Text="0" HorizontalAlignment="Right" FontFamily="Consolas" FontSize="12.5" FontWeight="Bold" Foreground="#F1F5F9" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Border>
+                                <Border Background="#0B1120" CornerRadius="6" Padding="8,5" Margin="0,0,6,0">
+                                    <Grid>
+                                        <TextBlock Text="5xx ServerErr" FontSize="11" Foreground="#F43F5E" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="Stat5xxText" Text="0" HorizontalAlignment="Right" FontFamily="Consolas" FontSize="12.5" FontWeight="Bold" Foreground="#F1F5F9" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Border>
+                                <Border Background="#0B1120" CornerRadius="6" Padding="8,5">
+                                    <Grid>
+                                        <TextBlock Text="0 Timeout/Net" FontSize="11" Foreground="#EF4444" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="StatNetErrText" Text="0" HorizontalAlignment="Right" FontFamily="Consolas" FontSize="12.5" FontWeight="Bold" Foreground="#F1F5F9" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Border>
+                            </UniformGrid>
+
+                            <!-- Live Automated Diagnosis Banner -->
+                            <Border x:Name="DiagnosisBanner" Grid.Row="2" Background="#0B1120" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="6" Padding="9,6">
+                                <TextBlock x:Name="DiagnosisText"
+                                           Text="Diagnosis: Ready. Configure target IP/Domain, Port, Hits/Sec &amp; Duration, then start Load Test or Port Ping."
+                                           FontSize="11.5" Foreground="#94A3B8" TextTrimming="CharacterEllipsis"
+                                           ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- Live Ping & Telemetry Log -->
+                    <Border Grid.Column="2" Style="{StaticResource CardBorder}" Padding="12,10">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0" Margin="0,0,0,6">
+                                <TextBlock Text="LIVE PING &amp; EVENT LOG" FontSize="11" FontWeight="Bold" Foreground="#CBD5E1"/>
+                                <TextBlock Text="Latest 40 probes" HorizontalAlignment="Right" FontSize="10.5" Foreground="#64748B"/>
+                            </Grid>
+                            <Border Grid.Row="1" Background="#0B1120" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="6" Padding="8,6">
+                                <ScrollViewer x:Name="LogScrollViewer" VerticalScrollBarVisibility="Auto">
+                                    <TextBlock x:Name="LiveLogText"
+                                               Text="[Ready] Double-click Start Load Test or Start Live Port Ping."
+                                               FontFamily="Consolas"
+                                               FontSize="11"
+                                               Foreground="#94A3B8"
+                                               TextWrapping="NoWrap"/>
+                                </ScrollViewer>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

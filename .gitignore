@@ -1,0 +1,43 @@
+# .NET / Visual Studio build outputs
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Ll]og/
+[Ll]ogs/
+
+# Local published binaries & compiled launcher (shipped via GitHub Releases)
+app/
+ServerPulseStudio.exe
+*.dll
+*.exe
+*.pdb
+
+# IDE & user-specific files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+
+# NuGet & packages
+*.nupkg
+*.snupkg
+packages/
+*.bak
+
+# Exported local benchmark reports
+ServerPulse-Report-*.txt
+
+# OS clutter
+Thumbs.db
+Desktop.ini
+.DS_Store
